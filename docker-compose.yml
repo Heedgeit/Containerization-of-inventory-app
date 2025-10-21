@@ -1,0 +1,56 @@
+
+
+services:
+
+  # PostgreSQL Database
+
+  db:
+    image: postgres:17
+    container_name: postgres-db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data 
+    networks:
+      - app-network 
+
+  # FastAPI Backend
+
+  backend:
+    build: ./backend
+    container_name: fastapi-backend
+    restart: always
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+    ports:
+      - "8000"
+    networks:
+      - app-network
+
+  # Node.js Frontend
+  frontend:
+    build: 
+      context: ./frontend
+    container_name: react-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    networks:
+      - app-network
+
+# Docker Network and Volume
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
